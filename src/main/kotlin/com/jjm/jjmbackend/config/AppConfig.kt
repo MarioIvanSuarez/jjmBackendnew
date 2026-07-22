@@ -14,12 +14,30 @@ object AppConfig {
             ?: throw IllegalStateException("La variable '$name' no está definida.")
     }
 
-    val dbHost get() = get("PGHOST")
-    val dbPort get() = get("PGPORT")
-    val dbName get() = get("PGDATABASE")
-    val dbUser get() = get("PGUSER")
-    val dbPassword get() = get("PGPASSWORD")
+    val jdbcUrl: String by lazy {
+        val databaseUrl = System.getenv("DATABASE_URL")
+        if (databaseUrl != null) {
+            val uri = java.net.URI(databaseUrl)
+            val userInfo = uri.userInfo?.split(":")
+            if (userInfo != null && userInfo.size == 2) {
+                System.setProperty("dbUser", userInfo[0])
+                System.setProperty("dbPassword", userInfo[1])
+            }
+            val port = if (uri.port > 0) ":${uri.port}" else ""
+            "jdbc:postgresql://${uri.host}$port${uri.path}"
+        } else {
+            val host = get("PGHOST")
+            val port = get("PGPORT")
+            val db = get("PGDATABASE")
+            "jdbc:postgresql://$host:$port/$db"
+        }
+    }
 
-    val jdbcUrl: String
-        get() = "jdbc:postgresql://$dbHost:$dbPort/$dbName"
+    val dbUser: String by lazy {
+        System.getProperty("dbUser") ?: get("PGUSER")
+    }
+
+    val dbPassword: String by lazy {
+        System.getProperty("dbPassword") ?: get("PGPASSWORD")
+    }
 }
