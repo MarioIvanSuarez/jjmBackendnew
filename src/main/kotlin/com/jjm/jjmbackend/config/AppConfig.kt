@@ -16,14 +16,7 @@ object AppConfig {
 
     val jdbcUrl: String by lazy {
         val databaseUrl = System.getenv("DATABASE_URL")
-        val pgHost = System.getenv("PGHOST")
-        println("--- DEBUG ENV ---")
-        System.getenv().forEach { (k, v) ->
-            if (!k.contains("PASS", ignoreCase = true) && !k.contains("SECRET", ignoreCase = true) && !k.contains("KEY", ignoreCase = true)) {
-                println("  $k=${v.take(100)}")
-            }
-        }
-        println("--- END DEBUG ENV ---")
+            ?: System.getenv("DATABASE_PUBLIC_URL")
         if (databaseUrl != null) {
             val uri = java.net.URI(databaseUrl)
             val userInfo = uri.userInfo?.split(":")
